@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// The trip drawn as a metro line. Every part opens its own settings.
+/// The route drawn as a metro line. The parts at both ends open their settings.
 struct JourneyLine: View {
     let commute: Commute
+    let route: Route
     let timeline: Timeline
+    let now: Date
     let edit: (Editing) -> Void
-
-    private var trip: Trip { commute.trip }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,23 +14,29 @@ struct JourneyLine: View {
                 Text("Start").foregroundStyle(.secondary)
                 Spacer()
                 if let leaveBy {
-                    Text("Leave by \(leaveBy.clock), plus waiting")
+                    Text("Leave by about \(leaveBy.clock)")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
-            walkRow("Walk", trip.walkToStation, opens: .walkToStation)
+            part(opens: .fromWalk) { walkRow("Walk", seconds: commute.from.walk) }
 
-            ForEach(Array(trip.rides.enumerated()), id: \.element.id) { index, ride in
-                rideRows(ride, times: timeline.rides[index])
-                    // Rides that are over.
-                    .opacity(index < commute.stamps.count - 2 ? 0.35 : 1)
-                if index < trip.rides.count - 1 {
-                    walkRow("Transfer", ride.transfer, opens: .transfer(ride.id))
+            // Rides that are over.
+            ForEach(Array(commute.boarded.dropLast().enumerated()), id: \.offset) { _, boarding in
+                rideRows(boarding.ride, boarding: nil, exit: nil).opacity(0.35)
+                walkRow("Transfer", seconds: nil)
+            }
+            if let ride = route.current?.ride {
+                rideRows(ride, boarding: nil, exit: timeline.getOff)
+            }
+            ForEach(Array(zip(route.legs, timeline.legs).enumerated()), id: \.offset) { index, leg in
+                if index > 0 || route.current != nil {
+                    walkRow("Transfer", seconds: leg.0.walk)
                 }
+                rideRows(leg.0.ride, boarding: leg.1.boarding, exit: leg.1.exit)
             }
 
-            walkRow("Walk", trip.walkFromStation, opens: .walkFromStation)
+            part(opens: .toWalk) { walkRow("Walk", seconds: commute.to.walk) }
             part(opens: .deadline) {
                 RailRow(above: .walk, below: nil, node: .primary) {
                     VStack(alignment: .leading) {
@@ -46,7 +52,7 @@ struct JourneyLine: View {
                         .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    time(timeline.arrival?.clock)
+                    Text(verbatim: timeline.arrival.clock).monospacedDigit()
                 }
             }
         }
@@ -54,54 +60,52 @@ struct JourneyLine: View {
 
     /// The deadline today.
     private var deadline: Date? {
-        trip.arriveBy.flatMap {
-            Calendar.current.date(bySettingHour: $0 / 60, minute: $0 % 60, second: 0, of: .now)
+        commute.to.arriveBy.flatMap {
+            Calendar.current.date(bySettingHour: $0 / 60, minute: $0 % 60, second: 0, of: now)
         }
     }
 
+    /// If the trip then takes as long as it does now.
     private var leaveBy: Date? {
-        commute.stamps.isEmpty ? deadline.map { $0 - TimeInterval(trip.secondsWithoutWaits) } : nil
+        commute.left == nil ? deadline.map { $0 - timeline.arrival.time.timeIntervalSince(now) } : nil
     }
 
-    private func rideRows(_ ride: Ride, times: RideTimes) -> some View {
-        let boarding = Subway.shared.station(ride.boarding)
-        let exit = Subway.shared.station(ride.exit)
-        let color = boarding?.line.color ?? .gray
-        return part(opens: .ride(ride.id)) {
-            VStack(spacing: 0) {
-                RailRow(above: .walk, below: .ride(color), node: color) {
-                    stationName(boarding)
-                    Spacer()
-                    time(times.train?.clock)
-                }
-                RailRow(above: .ride(color), below: .ride(color), node: nil) {
-                    if let boarding {
-                        Text(boarding.line.name)
-                    }
-                    Text("\(ride.minutes) min")
-                    Spacer()
-                }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                RailRow(above: .ride(color), below: .walk, node: color) {
-                    stationName(exit)
-                    Spacer()
-                    time(times.exit?.clock)
-                }
-            }
-        }
-    }
-
-    private func walkRow(_ label: LocalizedStringKey, _ times: PaceTimes, opens editing: Editing) -> some View {
-        part(opens: editing) {
-            RailRow(above: .walk, below: .walk, node: nil) {
-                Text(label)
-                Text(verbatim: minutesAndSeconds(times.normal)).monospacedDigit()
+    private func rideRows(_ ride: Run, boarding: Moment?, exit: Moment?) -> some View {
+        let start = Subway.shared.station(ride.stations[0])
+        let color = start.line.color
+        return VStack(spacing: 0) {
+            stopRow(start, above: .walk, below: .ride(color), time: boarding)
+            RailRow(above: .ride(color), below: .ride(color), node: nil) {
+                Text(start.line.name)
+                Text("\(ride.seconds.last! / 60) min")
                 Spacer()
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
+            stopRow(Subway.shared.station(ride.stations.last!), above: .ride(color), below: .walk, time: exit)
         }
+    }
+
+    private func stopRow(_ station: Station, above: Rail, below: Rail, time: Moment?) -> some View {
+        RailRow(above: above, below: below, node: station.line.color) {
+            Text(verbatim: station.shortName).font(.title3.weight(.semibold))
+            Spacer()
+            if let time {
+                Text(verbatim: time.clock).monospacedDigit()
+            }
+        }
+    }
+
+    private func walkRow(_ label: LocalizedStringKey, seconds: Int?) -> some View {
+        RailRow(above: .walk, below: .walk, node: nil) {
+            Text(label)
+            if let seconds {
+                Text(verbatim: minutesAndSeconds(seconds)).monospacedDigit()
+            }
+            Spacer()
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
     }
 
     private func part(opens editing: Editing, @ViewBuilder content: () -> some View) -> some View {
@@ -109,22 +113,6 @@ struct JourneyLine: View {
             content().contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    @ViewBuilder
-    private func stationName(_ station: Station?) -> some View {
-        if let station {
-            Text(verbatim: station.shortName).font(.title3.weight(.semibold))
-        } else {
-            Text("Choose station").font(.title3.weight(.semibold)).foregroundStyle(.tint)
-        }
-    }
-
-    @ViewBuilder
-    private func time(_ text: String?) -> some View {
-        if let text {
-            Text(verbatim: text).monospacedDigit()
-        }
     }
 }
 

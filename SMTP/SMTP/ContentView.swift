@@ -4,7 +4,9 @@ struct ContentView: View {
     @Environment(CommuteStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("apiKey") private var apiKey = ""
-    @State private var trains: [UUID: [Train]] = [:]
+    /// The best way found last.
+    @State private var route: Route?
+    @State private var trains: [Run: [Moment]] = [:]
     @State private var problem: String?
     @State private var editing: Editing?
 
@@ -12,22 +14,31 @@ struct ContentView: View {
         @Bindable var store = store
         ScrollView {
             VStack(spacing: 24) {
-                header
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    let timeline = Timeline(commute: store.commute, trains: trains, now: context.date)
-                    VStack(spacing: 24) {
-                        NextStepCard(commute: $store.commute, timeline: timeline, now: context.date)
-                        if apiKey.isEmpty {
-                            Button("Add your API key to see live trains") { editing = .apiKey }
-                        } else if let problem {
-                            Text(verbatim: problem).font(.footnote).foregroundStyle(.red)
-                        }
-                        JourneyLine(commute: store.commute, timeline: timeline) { editing = $0 }
+                HStack {
+                    if store.commute.left != nil {
+                        Button("Undo", systemImage: "arrow.uturn.backward", action: undo)
                     }
+                    Spacer()
+                    Button("Settings", systemImage: "gearshape") { editing = .settings }
+                        .labelStyle(.iconOnly)
                 }
-                if store.commute.stamps.isEmpty {
-                    Button("Add transfer", systemImage: "plus") {
-                        store.commute.trip.rides.append(Ride())
+                if store.commute.left == nil {
+                    TripHeader(commute: $store.commute) { editing = $0 }
+                }
+                if apiKey.isEmpty {
+                    Button("Add your API key to see live trains") { editing = .settings }
+                } else if let problem {
+                    Text(verbatim: problem).font(.footnote).foregroundStyle(.red)
+                }
+                if let route {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let timeline = Timeline(route: route, commute: store.commute, trains: trains, now: context.date)
+                        VStack(spacing: 24) {
+                            NextStepCard(hasLeft: store.commute.left != nil, route: route, timeline: timeline,
+                                         now: context.date, advance: advance)
+                            JourneyLine(commute: store.commute, route: route, timeline: timeline,
+                                        now: context.date) { editing = $0 }
+                        }
                     }
                 }
             }
@@ -36,69 +47,87 @@ struct ContentView: View {
         .sheet(item: $editing) { editing in
             EditorSheet(editing: editing, commute: $store.commute)
         }
-        .task(id: request) { await keepUpdating(request) }
+        .task(id: request) { await keepUpdating() }
     }
 
-    private var header: some View {
-        @Bindable var store = store
-        return HStack(spacing: 16) {
-            if store.commute.stamps.isEmpty {
-                Picker("Direction", selection: $store.commute.goingHome) {
-                    Text("To work").tag(false)
-                    Text("To home").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            } else {
-                Button("Undo", systemImage: "arrow.uturn.backward") { store.commute.stamps.removeLast() }
-                Spacer()
-            }
-            Button("API key", systemImage: "key") { editing = .apiKey }
-                .labelStyle(.iconOnly)
+    private func advance() {
+        if store.commute.left == nil {
+            store.commute.left = .now
+        } else if let leg = route?.legs.first {
+            store.commute.boarded.append(Commute.Boarding(ride: leg.ride, time: .now))
+        } else {
+            store.commute.boarded = []
+            store.commute.left = nil
         }
     }
 
-    /// What to ask the feed for. A change starts over at once, so it holds no walking or ride times.
+    private func undo() {
+        if store.commute.boarded.popLast() == nil {
+            store.commute.left = nil
+        }
+    }
+
+    /// What decides the route, apart from time and the live trains. A change starts over at once.
     private nonisolated struct Request: Equatable {
         var isActive: Bool
         var apiKey: String
-        /// Boarding and exit of the rides still to catch.
-        var stops: [[String?]]
-    }
-
-    private var ridesToCatch: ArraySlice<Ride> {
-        store.commute.trip.rides.dropFirst(max(0, store.commute.stamps.count - 1))
+        var places: [String?]
+        var left: Date?
+        var boarded: Int
     }
 
     private var request: Request {
-        Request(isActive: scenePhase == .active, apiKey: apiKey, stops: ridesToCatch.map { [$0.boarding, $0.exit] })
+        let commute = store.commute
+        return Request(isActive: scenePhase == .active, apiKey: apiKey, places: [commute.from.place, commute.to.place],
+                       left: commute.left, boarded: commute.boarded.count)
     }
 
-    /// Asks every 30 seconds while the app is on screen.
-    private func keepUpdating(_ request: Request) async {
-        guard request.isActive else { return }
+    /// Looks for the best way again every 30 seconds while the app is on screen.
+    private func keepUpdating() async {
+        guard scenePhase == .active else { return }
         // A trip that was never ended.
-        if let last = store.commute.stamps.last, last.timeIntervalSinceNow < -3 * 60 * 60 {
-            store.commute.stamps = []
+        if let last = store.commute.boarded.last?.time ?? store.commute.left, last.timeIntervalSinceNow < -3 * 60 * 60 {
+            store.commute.boarded = []
+            store.commute.left = nil
         }
-        // One question answers for all lines at a transfer station.
-        let names = Set(ridesToCatch.filter { $0.exit != nil }.compactMap { Subway.shared.station($0.boarding)?.name })
-        guard !request.apiKey.isEmpty, !names.isEmpty else { return }
-        while !Task.isCancelled {
+        choose(from: findRoutes())
+        while !Task.isCancelled, !apiKey.isEmpty, route != nil {
+            let routes = findRoutes()
             do {
+                // One question answers for all lines at a station.
                 var arrivals: [Arrival] = []
-                for name in names {
-                    arrivals += try await SubwayAPI.arrivals(at: name, key: request.apiKey)
+                for name in Set(routes.flatMap(\.boardings).map { Subway.shared.station($0).name }) {
+                    arrivals += try await SubwayAPI.arrivals(at: name, key: apiKey)
                 }
-                for ride in ridesToCatch {
-                    trains[ride.id] = Arrival.trains(for: ride, among: arrivals, subway: .shared)
+                trains = [:]
+                for leg in routes.flatMap(\.legs) {
+                    trains[leg.ride] = Arrival.trains(for: leg.ride, among: arrivals, subway: .shared)
                 }
                 problem = nil
             } catch {
                 if Task.isCancelled { return }
                 problem = error.localizedDescription
             }
+            choose(from: routes)
             try? await Task.sleep(for: .seconds(30))
+        }
+    }
+
+    private func findRoutes() -> [Route] {
+        // Once it's time to get off, you did, even if the ride was planned to go further.
+        if let current = route?.current, let last = store.commute.boarded.last, current.time == last.time,
+           current.time + TimeInterval(current.ride.seconds.last!) <= .now {
+            store.commute.boarded[store.commute.boarded.count - 1] = current
+        }
+        return Subway.shared.routes(for: store.commute, now: .now)
+    }
+
+    /// Takes the route that arrives first with the trains known now.
+    private func choose(from routes: [Route]) {
+        let now = Date.now
+        route = routes.min {
+            Timeline(route: $0, commute: store.commute, trains: trains, now: now).arrival.time
+                < Timeline(route: $1, commute: store.commute, trains: trains, now: now).arrival.time
         }
     }
 }

@@ -84,7 +84,7 @@ extension Date {
     var clock: String { formatted(date: .omitted, time: .shortened) }
 }
 
-extension Train {
+extension Moment {
     /// "8:14 AM", or "~8:14 AM" for an estimate.
     var clock: String { (isEstimate ? "~" : "") + time.clock }
 }

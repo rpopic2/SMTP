@@ -36,7 +36,7 @@ Run it over a range of departure times and pick the best one. Example output:
 | Live crosswalk signals | T-Data signal API | partial coverage, accuracy unknown | 3 |
 | Live Activity countdown ("leave in 3 min") | ActivityKit / AlarmKit | medium | 2 |
 | Learning from past trips (on-time probability) | trip logs | medium | 3 |
-| Automatic route search for any A to B | ODsay / TMAP | easy to call, costly at scale | 2 |
+| Automatic route search for any A to B | our own, for the subway; buses would need ODsay / TMAP | done for the subway | 1 |
 
 ## Features that set SMTP apart (added by the owner)
 - **Run-to-transfer suggestions:** also offer connections that only work if you run, clearly labelled ("you can make this transfer if you run"). Other apps usually leave these out.
@@ -46,10 +46,18 @@ Run it over a range of departure times and pick the best one. Example output:
 ## First version (MVP): one screen on live arrivals
 Daily use: open the app mid-commute and see which train to catch and how fast to walk.
 
-- **One screen.** The next step in big type on top, the trip drawn as a metro line below. Tapping a part of the line opens its settings, so there are no separate setup and pace screens.
+- **Two stations in, the best way out.** You choose only the start and the destination. The app finds the transfers and looks again every 30 seconds, also while you travel. A button reverses the trip.
+- **One screen.** The next step in big type on top, the route drawn as a metro line below.
 - **Where you are** comes from one button: leaving, on the train, arrived. No location tracking.
 - **One running rule:** the plan is always a normal walk. A faster pace is listed when it catches an earlier train.
-- **Direction** is worked out from the two stations and each train's next stop and terminus.
+- **Your pace** is three speeds in km/h, used for every transfer.
+
+### How the best way is found
+1. The usual times give up to three routes within 15 minutes of the quickest.
+2. Live trains at every station where one of them boards decide which arrives first. A train the feed doesn't show yet counts as a 4 minute wait, and times after it show "~".
+3. On a train, any station still ahead can be the place to change.
+
+Fares aren't considered, so it can choose lines that cost extra, such as GTX-A or the Sinbundang Line.
 
 ### Build order
 1. Trip, paces, live arrivals and the screen: done.
@@ -67,7 +75,13 @@ For the Live Activity, a widget or Apple Watch: **one big instruction** filling 
 - Trains named for 성수 (line 2) and 응암 (line 6) are taken to go on around the loop.
 - No data for the Gimpo Goldline, EverLine, U Line, Incheon lines, or line 4 north of 불암산.
 - The `sample` key works only for 서울 station, 5 rows at a time.
-- `stations.json` comes from the station list on the [arrivals page](https://data.seoul.go.kr/dataList/OA-12764/F/1/datasetView.do) (2 November 2026), with the branches put in order by hand. New stations need an update.
+
+### Where `stations.json` comes from
+- **Stations and IDs:** the station list on the [arrivals page](https://data.seoul.go.kr/dataList/OA-12764/F/1/datasetView.do), 2 November 2026. Each service is put in order by hand.
+- **Ride times, lines 1 to 8:** [official times](https://data.seoul.go.kr/dataList/OA-12034/S/1/datasetView.do) plus 30 seconds a stop, because they leave the stops out.
+- **Ride times elsewhere:** estimated from the distance between stations. End to end they look plausible, but that was checked from memory, not against a timetable.
+- **Transfer times:** [official times](https://data.seoul.go.kr/dataList/OA-22521/F/1/datasetView.do), the quickest one for each pair of lines. About 50 pairs have none and count as 4 minutes. That file also says which car and door to ride for each transfer, which we don't use yet.
+- **GTX-A** is two separate lines until 서울 to 수서 opens, expected in mid 2027. Join them then.
 
 ## Public APIs
 

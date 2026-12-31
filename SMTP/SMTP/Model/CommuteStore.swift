@@ -4,7 +4,7 @@ import Observation
 /// The saved commute. Kept on the device only.
 @Observable
 final class CommuteStore {
-    private static let key = "journey"
+    private static let key = "trip"
 
     @ObservationIgnored private let defaults: UserDefaults
 

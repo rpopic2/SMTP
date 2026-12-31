@@ -1,10 +1,14 @@
 import Foundation
 
-/// A train that can be caught.
-nonisolated struct Train: Equatable {
+/// When something happens, such as a train coming.
+nonisolated struct Moment: Equatable {
     var time: Date
-    /// Worked out from the number of stations away, because the feed gave no time.
+    /// Rests on a usual time, not on a live one.
     var isEstimate: Bool
+
+    static func + (moment: Moment, seconds: Int) -> Moment {
+        Moment(time: moment.time + TimeInterval(seconds), isEstimate: moment.isEstimate)
+    }
 }
 
 /// One row of the live arrival feed.
@@ -23,19 +27,19 @@ nonisolated struct Arrival: Decodable {
     /// 0 entering, 1 arrived, 2 left, 3 to 5 at the station before, 99 further away.
     var arvlCd: String
 
-    private var train: Train? {
+    private var train: Moment? {
         switch arvlCd {
         case "2":
             return nil
         case "0", "1":
-            return Train(time: recptnDt, isEstimate: false)
+            return Moment(time: recptnDt, isEstimate: false)
         default:
             if let seconds = Int(barvlDt), seconds > 0 {
-                return Train(time: recptnDt + TimeInterval(seconds), isEstimate: false)
+                return Moment(time: recptnDt + TimeInterval(seconds), isEstimate: false)
             }
             // Korail sections give only "[4]번째 전역", four stations away. Two minutes each.
             let stops = arvlMsg2.split { "[]".contains($0) }.compactMap { Int($0) }.first ?? 1
-            return Train(time: recptnDt + TimeInterval(stops * 120), isEstimate: true)
+            return Moment(time: recptnDt + TimeInterval(stops * 120), isEstimate: true)
         }
     }
 
@@ -58,14 +62,13 @@ nonisolated struct Arrival: Decodable {
         throw FeedError(errorDescription: response.message)
     }
 
-    /// The trains among `arrivals` that `ride` can use, soonest first. Express trains are
+    /// The trains among `arrivals` that serve `ride`, soonest first. Express trains are
     /// left out, because the feed doesn't say where they stop.
-    static func trains(for ride: Ride, among arrivals: [Arrival], subway: Subway) -> [Train] {
-        guard let boarding = ride.boarding, let exit = ride.exit else { return [] }
-        return arrivals
+    static func trains(for ride: Run, among arrivals: [Arrival], subway: Subway) -> [Moment] {
+        arrivals
             .filter {
-                $0.statnId == boarding && $0.btrainSttus == "일반"
-                    && subway.trainReaches(exit, from: boarding, next: $0.statnTid, terminus: $0.bstatnId)
+                $0.statnId == ride.stations[0] && $0.btrainSttus == "일반"
+                    && subway.train(next: $0.statnTid, terminus: $0.bstatnId, serves: ride)
             }
             .compactMap(\.train)
             .sorted { $0.time < $1.time }

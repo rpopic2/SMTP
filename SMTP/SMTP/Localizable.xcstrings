@@ -11,26 +11,6 @@
         }
       }
     },
-    "API key" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "API 키"
-          }
-        }
-      }
-    },
-    "Add transfer" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "환승 추가"
-          }
-        }
-      }
-    },
     "Add your API key to see live trains" : {
       "localizations" : {
         "ko" : {
@@ -101,12 +81,12 @@
         }
       }
     },
-    "Board at" : {
+    "Between the door and the platform, at your normal walk." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "승차역"
+            "value" : "문 앞에서 승강장까지, 평소 걸음 기준이에요."
           }
         }
       }
@@ -121,16 +101,6 @@
         }
       }
     },
-    "Choose station" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "역 선택"
-          }
-        }
-      }
-    },
     "Destination" : {
       "localizations" : {
         "ko" : {
@@ -141,12 +111,12 @@
         }
       }
     },
-    "Direction" : {
+    "Destination station" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "방향"
+            "value" : "도착역"
           }
         }
       }
@@ -167,16 +137,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GTX-A"
-          }
-        }
-      }
-    },
-    "Get off at" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하차역"
           }
         }
       }
@@ -251,12 +211,12 @@
         }
       }
     },
-    "Leave by %@, plus waiting" : {
+    "Leave by about %@" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "늦어도 %@ 출발 (대기 시간 제외)"
+            "value" : "%@쯤 출발"
           }
         }
       }
@@ -361,16 +321,6 @@
         }
       }
     },
-    "Remove this ride" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 구간 삭제"
-          }
-        }
-      }
-    },
     "Request a live subway key at data.seoul.go.kr. It stays on this device." : {
       "localizations" : {
         "ko" : {
@@ -381,22 +331,12 @@
         }
       }
     },
-    "Ride" : {
+    "Reverse" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "열차"
-          }
-        }
-      }
-    },
-    "Ride time: %lld min" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "탑승 시간: %lld분"
+            "value" : "출발·도착 바꾸기"
           }
         }
       }
@@ -431,6 +371,16 @@
         }
       }
     },
+    "Settings" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정"
+          }
+        }
+      }
+    },
     "Sillim Line" : {
       "localizations" : {
         "ko" : {
@@ -461,12 +411,12 @@
         }
       }
     },
-    "Starts at 2 minutes a station. Change it to what you measure." : {
+    "Starting station" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "역마다 2분으로 시작해요. 직접 잰 시간으로 바꾸세요."
+            "value" : "출발역"
           }
         }
       }
@@ -501,32 +451,22 @@
         }
       }
     },
-    "To home" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "퇴근"
-          }
-        }
-      }
-    },
-    "To work" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "출근"
-          }
-        }
-      }
-    },
     "Transfer" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "환승"
+          }
+        }
+      }
+    },
+    "Transfers are timed with these." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "환승 시간 계산에 쓰여요."
           }
         }
       }
@@ -567,6 +507,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "빨리 걷기"
+          }
+        }
+      }
+    },
+    "Walk from the station" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "역에서 걷기"
+          }
+        }
+      }
+    },
+    "Walk to the station" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "역까지 걷기"
           }
         }
       }
