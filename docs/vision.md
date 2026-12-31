@@ -43,6 +43,25 @@ Run it over a range of departure times and pick the best one. Example output:
 - **Live re-routing during the commute:** keep updating the route and timing while you travel, as vehicles move and as you get ahead or fall behind.
   - Needs location tracking during the trip (battery, background location permission), Live Activity updates, a position estimate underground, and frequent API calls (watch the daily quota).
 
+## First version (MVP): leave-time calculator + live subway
+Daily use: open the app mid-commute and see which train to catch and how fast to transfer. Also shown in a Live Activity.
+
+1. **Setup:** arrival time, and the trip as hand-entered legs (station, line, direction, transfer station, exit station). No route search.
+2. **Tweaking:** walk time and transfer time at normal, fast and run pace. Start with manual numbers; calibration later.
+3. **Commute screen:** next train to catch, countdown, and the pace needed at each transfer (walk / walk fast / run / take the next one).
+
+### Build order
+1. Trip and pace data model, saved on device, with a minimal setup and tweak form.
+2. Calculation logic with tests, using made-up timetable input in tests only.
+3. Commute screen.
+4. Live subway arrivals.
+5. Live Activity (needs a widget extension target).
+
+### Limits of the first version
+- The Live Activity countdown ticks by itself, but new train data arrives only when the app is open or a refresh button is tapped. Automatic background updates come later.
+- The API key must not be committed (public repo).
+- To check: whether live arrivals reach far enough ahead to judge a transfer, and whether the API is HTTP only (would need an iOS exception).
+
 ## Public APIs
 
 **Caveat:** these come from web search results. data.seoul.go.kr and t-data.seoul.go.kr were blocked, so none of them has been called or verified.
@@ -72,10 +91,8 @@ Run it over a range of departure times and pick the best one. Example output:
 - **Safety:** run advice must never suggest crossing on red or running for closing doors.
 
 ## Next steps
-1. Get API keys (data.seoul.go.kr, data.go.kr, t-data.seoul.go.kr).
-2. Call each API for one real commute and record accuracy and delay.
-3. Check whether your own crosswalks are covered by T-Data.
-4. Build the phase 1 prototype.
+1. Get a subway API key from data.seoul.go.kr.
+2. Start build step 1.
 
 ## Decisions
 - **Audience:** my own commute first; App Store later. Phase 1 needs no route search. Keep personal data (stops, legs, timings) as on-device settings, not hard-coded or committed, so a public release needs no rewrite.
