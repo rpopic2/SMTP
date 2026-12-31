@@ -15,9 +15,18 @@ nonisolated struct Station: Identifiable, Equatable {
     let id: String
     /// The exact name the live data is asked for, such as "총신대입구(이수)".
     let name: String
+    let latitude: Double
+    let longitude: Double
 
     var line: SubwayLine { SubwayLine(rawValue: String(id.prefix(4)))! }
     var shortName: String { String(name.prefix { $0 != "(" }) }
+
+    /// Exact enough within the metro network.
+    func meters(latitude: Double, longitude: Double) -> Double {
+        let north = (latitude - self.latitude) * 111_000
+        let east = (longitude - self.longitude) * 111_000 * cos(latitude * .pi / 180)
+        return (north * north + east * east).squareRoot()
+    }
 }
 
 /// Where a trip starts or ends: a station with all its lines.
@@ -42,7 +51,7 @@ nonisolated struct Run: Codable, Hashable {
 /// The metro network.
 nonisolated struct Subway {
     /// The pace the official transfer times are measured at.
-    static let officialSpeed = 4.3
+    private static let officialSpeed = 4.3
 
     let places: [Place]
     /// The way each service goes, once for each direction. The loop of line 2 is listed twice around.
@@ -54,18 +63,25 @@ nonisolated struct Subway {
     private let neighbours: [String: Set<String>]
 
     init(json: Data) throws {
+        struct Details: Decodable {
+            var name: String
+            var latitude: Double
+            var longitude: Double
+        }
         struct Transfer: Decodable {
             var stations: [String]
             var seconds: Int
         }
         struct File: Decodable {
-            var stations: [String: String]
+            var stations: [String: Details]
             var routes: [Run]
             var transfers: [Transfer]
         }
         let file = try JSONDecoder().decode(File.self, from: json)
         routes = file.routes
-        stations = Dictionary(uniqueKeysWithValues: file.stations.map { ($0.key, Station(id: $0.key, name: $0.value)) })
+        stations = Dictionary(uniqueKeysWithValues: file.stations.map { id, details in
+            (id, Station(id: id, name: details.name, latitude: details.latitude, longitude: details.longitude))
+        })
         transfers = Dictionary(uniqueKeysWithValues: file.transfers.map { (Set($0.stations), $0.seconds) })
 
         // Every pair of lines at a place has its transfer, so the lowest ID is the same for all of them.
@@ -98,10 +114,11 @@ nonisolated struct Subway {
         station.flatMap { placeOf[$0] }
     }
 
-    /// The seconds a transfer takes at the official pace.
-    func transferSeconds(from: String, to: String) -> Int {
+    /// The seconds a transfer takes at `speed` in km/h.
+    func transferSeconds(from: String, to: String, speed: Double) -> Int {
         // Another train of the same line, such as for a branch.
-        from == to ? 60 : transfers[[from, to]]!
+        let official = from == to ? 60 : transfers[[from, to]]!
+        return Int(Double(official) * Subway.officialSpeed / speed)
     }
 
     /// Whether a train at or coming to the first station of `ride` takes you to the last one:

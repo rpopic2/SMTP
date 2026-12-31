@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import SMTPCore
 
-private let subway = try! Subway(json: Data(contentsOf: URL(filePath: #filePath)
+let subway = try! Subway(json: Data(contentsOf: URL(filePath: #filePath)
     .appending(path: "../../../SMTP/SMTP/stations.json").standardized))
 
-private func id(_ line: SubwayLine, _ name: String) -> String {
+func id(_ line: SubwayLine, _ name: String) -> String {
     subway.places.flatMap(\.stations).first { $0.line == line && $0.shortName == name }!.id
 }
 
@@ -22,8 +22,8 @@ private func ways(from: String, to: String, boarded: Commute.Boarding?) -> [[Str
     }
 }
 
-private func at(_ seconds: Int) -> Date { Date(timeIntervalSinceReferenceDate: TimeInterval(seconds)) }
-private func place(_ name: String) -> Place { subway.places.first { $0.name == name }! }
+func at(_ seconds: Int) -> Date { Date(timeIntervalSinceReferenceDate: TimeInterval(seconds)) }
+func place(_ name: String) -> Place { subway.places.first { $0.name == name }! }
 
 /// The shortest run of one train between two stations.
 private func ride(_ line: SubwayLine, _ from: String, _ to: String) -> Run {
@@ -46,6 +46,16 @@ struct SubwayTests {
         for route in subway.routes {
             #expect(route.stations.count == route.seconds.count)
             #expect(zip(route.seconds, route.seconds.dropFirst()).allSatisfy { $1 - $0 >= 60 && $1 - $0 <= 1200 })
+        }
+    }
+
+    @Test func stationsLieAlongTheirLines() {
+        for route in subway.routes {
+            for (from, to) in zip(route.stations, route.stations.dropFirst()) {
+                let end = subway.station(to)
+                let meters = subway.station(from).meters(latitude: end.latitude, longitude: end.longitude)
+                #expect((300...11_500).contains(meters), "\(from) \(to) \(meters)")
+            }
         }
     }
 

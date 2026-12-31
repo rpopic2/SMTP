@@ -57,7 +57,7 @@ nonisolated extension Subway {
                 return
             }
             for other in place.stations where other.id != platform {
-                let walk = Int(Double(transferSeconds(from: station, to: other.id)) * Subway.officialSpeed / commute.speeds.normal)
+                let walk = transferSeconds(from: station, to: other.id, speed: commute.speeds.normal)
                 if seconds + walk < platforms[other.id]?.seconds ?? .max {
                     platforms[other.id] = (seconds + walk, walk, route)
                 }

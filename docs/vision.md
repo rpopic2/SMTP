@@ -48,9 +48,17 @@ Daily use: open the app mid-commute and see which train to catch and how fast to
 
 - **Two stations in, the best way out.** You choose only the start and the destination. The app finds the transfers and looks again every 30 seconds, also while you travel. A button reverses the trip.
 - **One screen.** The next step in big type on top, the route drawn as a metro line below.
-- **Where you are** comes from one button: leaving, on the train, arrived. No location tracking.
+- **Where you are** comes from one button: leaving, on the train, arrived. If you forget it, your location catches up while the app is open, or you tap a ride and choose where you are.
 - **One running rule:** the plan is always a normal walk. A faster pace is listed when it catches an earlier train.
 - **Your pace** is three speeds in km/h, used for every transfer.
+
+### Forgotten taps
+One rule: *you're at this station, so everything before it is done.* The times before it are worked out from the usual ride and walking times.
+- **Location** counts within 200 m of a station on the route, and only moves you forward, because underground it can be late. So it doesn't notice a late train.
+- **Being near the starting station** counts as having left. Being at the destination never starts a trip.
+- **The menu on a ride** has the platform and each next stop. Between two stations you choose the next one, which counts as halfway there.
+- **Your own correction wins:** after the menu, Undo or "I've arrived", location stays quiet until the app is opened again.
+- Location stays on the phone and isn't saved.
 
 ### How the best way is found
 1. The usual times give up to three routes within 15 minutes of the quickest.
@@ -63,6 +71,8 @@ Fares aren't considered, so it can choose lines that cost extra, such as GTX-A o
 1. Trip, paces, live arrivals and the screen: done.
 2. Live Activity (needs a widget extension target).
 3. When to leave, with waiting included (needs a timetable).
+
+Idea for later: follow the train you're on by its number in the live feed (`btrainNo`), to notice delays.
 
 ### Other looks, kept for later
 For the Live Activity, a widget or Apple Watch: **one big instruction** filling the screen in the line's colour, and a dark **departure board** with rows of trains and the pace for each.
@@ -79,6 +89,7 @@ For the Live Activity, a widget or Apple Watch: **one big instruction** filling 
 ### Where `stations.json` comes from
 - **Stations and IDs:** the station list on the [arrivals page](https://data.seoul.go.kr/dataList/OA-12764/F/1/datasetView.do), 2 November 2026. Each service is put in order by hand.
 - **Ride times, lines 1 to 8:** [official times](https://data.seoul.go.kr/dataList/OA-12034/S/1/datasetView.do) plus 30 seconds a stop, because they leave the stops out.
+- **Coordinates:** the [station file](https://data.seoul.go.kr/dataList/OA-21232/S/1/datasetView.do), used for your location. 35 stations it lists only under another line use that line's place.
 - **Ride times elsewhere:** estimated from the distance between stations. End to end they look plausible, but that was checked from memory, not against a timetable.
 - **Transfer times:** [official times](https://data.seoul.go.kr/dataList/OA-22521/F/1/datasetView.do), the quickest one for each pair of lines. About 50 pairs have none and count as 4 minutes. That file also says which car and door to ride for each transfer, which we don't use yet.
 - **GTX-A** is two separate lines until 서울 to 수서 opens, expected in mid 2027. Join them then.

@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// The route drawn as a metro line. The parts at both ends open their settings.
+/// The route drawn as a metro line. The parts at both ends open their settings, and the rides
+/// let you say where you are.
 struct JourneyLine: View {
     let commute: Commute
     let route: Route
     let timeline: Timeline
     let now: Date
+    let move: (Position) -> Void
     let edit: (Editing) -> Void
 
     var body: some View {
@@ -22,18 +24,18 @@ struct JourneyLine: View {
             part(opens: .fromWalk) { walkRow("Walk", seconds: commute.from.walk) }
 
             // Rides that are over.
-            ForEach(Array(commute.boarded.dropLast().enumerated()), id: \.offset) { _, boarding in
-                rideRows(boarding.ride, boarding: nil, exit: nil).opacity(0.35)
+            ForEach(Array(commute.boarded.dropLast().enumerated()), id: \.offset) { index, boarding in
+                rideRows(boarding.ride, index: index, boarding: nil, exit: nil).opacity(0.35)
                 walkRow("Transfer", seconds: nil)
             }
             if let ride = route.current?.ride {
-                rideRows(ride, boarding: nil, exit: timeline.getOff)
+                rideRows(ride, index: commute.boarded.count - 1, boarding: nil, exit: timeline.getOff)
             }
             ForEach(Array(zip(route.legs, timeline.legs).enumerated()), id: \.offset) { index, leg in
                 if index > 0 || route.current != nil {
                     walkRow("Transfer", seconds: leg.0.walk)
                 }
-                rideRows(leg.0.ride, boarding: leg.1.boarding, exit: leg.1.exit)
+                rideRows(leg.0.ride, index: commute.boarded.count + index, boarding: leg.1.boarding, exit: leg.1.exit)
             }
 
             part(opens: .toWalk) { walkRow("Walk", seconds: commute.to.walk) }
@@ -70,7 +72,7 @@ struct JourneyLine: View {
         commute.left == nil ? deadline.map { $0 - timeline.arrival.time.timeIntervalSince(now) } : nil
     }
 
-    private func rideRows(_ ride: Run, boarding: Moment?, exit: Moment?) -> some View {
+    private func rideRows(_ ride: Run, index: Int, boarding: Moment?, exit: Moment?) -> some View {
         let start = Subway.shared.station(ride.stations[0])
         let color = start.line.color
         return VStack(spacing: 0) {
@@ -84,6 +86,7 @@ struct JourneyLine: View {
             .foregroundStyle(.secondary)
             stopRow(Subway.shared.station(ride.stations.last!), above: .ride(color), below: .walk, time: exit)
         }
+        .overlay { StationMenu(ride: ride, index: index, move: move).equatable() }
     }
 
     private func stopRow(_ station: Station, above: Rail, below: Rail, time: Moment?) -> some View {
@@ -113,6 +116,41 @@ struct JourneyLine: View {
             content().contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Asks where you are on a ride. It lies over the ride's rows and is compared by the ride alone,
+/// so the clock ticking under it doesn't rebuild the menu while it's open.
+private struct StationMenu: View, Equatable {
+    let ride: Run
+    let index: Int
+    let move: (Position) -> Void
+
+    nonisolated static func == (old: StationMenu, new: StationMenu) -> Bool {
+        old.ride == new.ride && old.index == new.index
+    }
+
+    var body: some View {
+        Menu {
+            Button("Waiting at \(name(0))") { move(Position(ride: index, seconds: nil)) }
+            Section("Next stop") {
+                ForEach(1..<ride.stations.count, id: \.self) { stop in
+                    Button {
+                        move(Position(ride: index, seconds: (ride.seconds[stop - 1] + ride.seconds[stop]) / 2))
+                    } label: {
+                        Text(verbatim: name(stop))
+                    }
+                }
+            }
+        } label: {
+            Color.clear.contentShape(Rectangle())
+        }
+        .menuOrder(.fixed)
+        .accessibilityLabel("Where are you?")
+    }
+
+    private func name(_ stop: Int) -> String {
+        Subway.shared.station(ride.stations[stop]).shortName
     }
 }
 

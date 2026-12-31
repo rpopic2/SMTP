@@ -311,6 +311,16 @@
         }
       }
     },
+    "Next stop" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 역"
+          }
+        }
+      }
+    },
     "No live train yet" : {
       "localizations" : {
         "ko" : {
@@ -491,6 +501,16 @@
         }
       }
     },
+    "Waiting at %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 기다리는 중"
+          }
+        }
+      }
+    },
     "Walk" : {
       "localizations" : {
         "ko" : {
@@ -527,6 +547,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "역까지 걷기"
+          }
+        }
+      }
+    },
+    "Where are you?" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 어디예요?"
           }
         }
       }

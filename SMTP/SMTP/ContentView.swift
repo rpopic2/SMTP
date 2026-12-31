@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 
 struct ContentView: View {
@@ -9,6 +10,8 @@ struct ContentView: View {
     @State private var trains: [Run: [Moment]] = [:]
     @State private var problem: String?
     @State private var editing: Editing?
+    /// Off once you correct your place yourself, until the app is opened again.
+    @State private var followsLocation = true
 
     var body: some View {
         @Bindable var store = store
@@ -37,7 +40,7 @@ struct ContentView: View {
                             NextStepCard(hasLeft: store.commute.left != nil, route: route, timeline: timeline,
                                          now: context.date, advance: advance)
                             JourneyLine(commute: store.commute, route: route, timeline: timeline,
-                                        now: context.date) { editing = $0 }
+                                        now: context.date, move: move) { editing = $0 }
                         }
                     }
                 }
@@ -48,6 +51,10 @@ struct ContentView: View {
             EditorSheet(editing: editing, commute: $store.commute)
         }
         .task(id: request) { await keepUpdating() }
+        .task(id: canFollowLocation) { await followLocation() }
+        .onChange(of: scenePhase) {
+            if scenePhase == .background { followsLocation = true }
+        }
     }
 
     private func advance() {
@@ -58,12 +65,42 @@ struct ContentView: View {
         } else {
             store.commute.boarded = []
             store.commute.left = nil
+            followsLocation = false
         }
     }
 
     private func undo() {
+        followsLocation = false
         if store.commute.boarded.popLast() == nil {
             store.commute.left = nil
+        }
+    }
+
+    private func move(to position: Position) {
+        guard let route else { return }
+        followsLocation = false
+        store.commute.move(to: position, on: route, subway: .shared, now: .now)
+    }
+
+    private var canFollowLocation: Bool {
+        scenePhase == .active && followsLocation && route != nil
+    }
+
+    /// Makes up for forgotten taps. It only moves you forward, because underground a location can be late.
+    private func followLocation() async {
+        guard canFollowLocation else { return }
+        do {
+            for try await update in Locator.updates() {
+                guard let route, let location = update.location, location.timestamp.timeIntervalSinceNow > -60,
+                      (0...200).contains(location.horizontalAccuracy),
+                      let position = store.commute.position(
+                          latitude: location.coordinate.latitude, longitude: location.coordinate.longitude,
+                          on: route, subway: .shared),
+                      store.commute.isBehind(position, now: .now) else { continue }
+                store.commute.move(to: position, on: route, subway: .shared, now: .now)
+            }
+        } catch {
+            // Without a location, the buttons still work.
         }
     }
 
@@ -73,13 +110,13 @@ struct ContentView: View {
         var apiKey: String
         var places: [String?]
         var left: Date?
-        var boarded: Int
+        var boarded: [Date]
     }
 
     private var request: Request {
         let commute = store.commute
         return Request(isActive: scenePhase == .active, apiKey: apiKey, places: [commute.from.place, commute.to.place],
-                       left: commute.left, boarded: commute.boarded.count)
+                       left: commute.left, boarded: commute.boarded.map(\.time))
     }
 
     /// Looks for the best way again every 30 seconds while the app is on screen.

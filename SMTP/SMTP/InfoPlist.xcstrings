@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finds your place on the route when you forget to tap. Your location stays on this device."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버튼 누르는 걸 잊었을 때 지금 어디쯤인지 찾아요. 위치는 이 기기에만 있어요."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

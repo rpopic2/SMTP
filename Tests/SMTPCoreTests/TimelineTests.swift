@@ -3,7 +3,6 @@ import Testing
 @testable import SMTPCore
 
 /// Seconds after the start of the test's clock. All times here are made up.
-private func at(_ seconds: Int) -> Date { Date(timeIntervalSinceReferenceDate: TimeInterval(seconds)) }
 private func live(_ seconds: Int) -> Moment { Moment(time: at(seconds), isEstimate: false) }
 private func guess(_ seconds: Int) -> Moment { Moment(time: at(seconds), isEstimate: true) }
 
