@@ -78,9 +78,12 @@ Run it over a range of departure times and pick the best one. Example output:
 4. Build the phase 1 prototype.
 
 ## Decisions
-- **Audience:** my own commute first; App Store later. Phase 1 needs no route search. Keep personal data (stops, legs, timings) as settings, not hard-coded, so a public release needs no rewrite.
+- **Audience:** my own commute first; App Store later. Phase 1 needs no route search. Keep personal data (stops, legs, timings) as on-device settings, not hard-coded or committed, so a public release needs no rewrite.
 - **Coverage:** Seoul + Gyeonggi.
 - **Minimum iOS:** 17. Use AlarmKit on iOS 26+; on iOS 17 to 25, fall back to local notifications (less reliable as an alarm).
+
+- **Project:** created in Xcode on a Mac; bundle ID `com.rpopic.smtp`; SwiftUI.
+- **Repo:** public, so no API keys or personal commute details in it.
 
 ## Still open
 - The actual commute: start, end, lines or bus routes, and crosswalks on the way.
