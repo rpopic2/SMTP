@@ -43,28 +43,35 @@ Run it over a range of departure times and pick the best one. Example output:
 - **Live re-routing during the commute:** keep updating the route and timing while you travel, as vehicles move and as you get ahead or fall behind.
   - Needs location tracking during the trip (battery, background location permission), Live Activity updates, a position estimate underground, and frequent API calls (watch the daily quota).
 
-## First version (MVP): leave-time calculator + live subway
-Daily use: open the app mid-commute and see which train to catch and how fast to transfer. Also shown in a Live Activity.
+## First version (MVP): one screen on live arrivals
+Daily use: open the app mid-commute and see which train to catch and how fast to walk.
 
-1. **Setup:** arrival time, and the trip as hand-entered legs (station, line, direction, transfer station, exit station). No route search.
-2. **Tweaking:** walk time and transfer time at normal, fast and run pace. Start with manual numbers; calibration later.
-3. **Commute screen:** next train to catch, countdown, and the pace needed at each transfer (walk / walk fast / run / take the next one).
+- **One screen.** The next step in big type on top, the trip drawn as a metro line below. Tapping a part of the line opens its settings, so there are no separate setup and pace screens.
+- **Where you are** comes from one button: leaving, on the train, arrived. No location tracking.
+- **One running rule:** the plan is always a normal walk. A faster pace is listed when it catches an earlier train.
+- **Direction** is worked out from the two stations and each train's next stop and terminus.
 
 ### Build order
-1. Trip and pace data model, saved on device, with a minimal setup and tweak form.
-2. Calculation logic with tests, using made-up timetable input in tests only.
-3. Commute screen.
-4. Live subway arrivals.
-5. Live Activity (needs a widget extension target).
+1. Trip, paces, live arrivals and the screen: done.
+2. Live Activity (needs a widget extension target).
+3. When to leave, with waiting included (needs a timetable).
 
-### Limits of the first version
-- The Live Activity countdown ticks by itself, but new train data arrives only when the app is open or a refresh button is tapped. Automatic background updates come later.
-- The API key must not be committed (public repo).
-- To check: whether live arrivals reach far enough ahead to judge a transfer, and whether the API is HTTP only (would need an iOS exception).
+### Other looks, kept for later
+For the Live Activity, a widget or Apple Watch: **one big instruction** filling the screen in the line's colour, and a dark **departure board** with rows of trains and the pace for each.
+
+### What the live feed is really like (checked 2027-01-01)
+- HTTP only, so the app has an exception for that one server and the API key travels unencrypted.
+- `recptnDt` says when a row was made; arrival times count from there.
+- Reported by others, not seen here: Korail sections give no time, only "[4]번째 전역". The app then assumes 2 minutes a station and shows "~".
+- Express trains are left out: the feed doesn't say where they stop.
+- Trains named for 성수 (line 2) and 응암 (line 6) are taken to go on around the loop.
+- No data for the Gimpo Goldline, EverLine, U Line, Incheon lines, or line 4 north of 불암산.
+- The `sample` key works only for 서울 station, 5 rows at a time.
+- `stations.json` comes from the station list on the [arrivals page](https://data.seoul.go.kr/dataList/OA-12764/F/1/datasetView.do) (2 November 2026), with the branches put in order by hand. New stations need an update.
 
 ## Public APIs
 
-**Caveat:** these come from web search results. data.seoul.go.kr and t-data.seoul.go.kr were blocked, so none of them has been called or verified.
+**Caveat:** only the subway arrivals and positions have been called. The rest comes from web search results.
 
 | Need | API | Limit / price | Notes |
 |---|---|---|---|
@@ -91,8 +98,8 @@ Daily use: open the app mid-commute and see which train to catch and how fast to
 - **Safety:** run advice must never suggest crossing on red or running for closing doors.
 
 ## Next steps
-1. Get a subway API key from data.seoul.go.kr.
-2. Start build step 1.
+1. Ride one real commute with it and note where times are off.
+2. Live Activity.
 
 ## Decisions
 - **Audience:** my own commute first; App Store later. Phase 1 needs no route search. Keep personal data (stops, legs, timings) as on-device settings, not hard-coded or committed, so a public release needs no rewrite.

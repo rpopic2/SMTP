@@ -1,12 +1,42 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld min" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld분"
+          }
+        }
+      }
+    },
+    "API key" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 키"
+          }
+        }
+      }
+    },
     "Add transfer" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "환승 추가"
+          }
+        }
+      }
+    },
+    "Add your API key to see live trains" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실시간 열차를 보려면 API 키를 넣으세요"
           }
         }
       }
@@ -21,12 +51,32 @@
         }
       }
     },
+    "Arrival time" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도착 시간"
+          }
+        }
+      }
+    },
     "Arrive by" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "도착 시간"
+          }
+        }
+      }
+    },
+    "Arrive by %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지 도착"
           }
         }
       }
@@ -41,12 +91,52 @@
         }
       }
     },
-    "Boarding station" : {
+    "Arrive in" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도착까지"
+          }
+        }
+      }
+    },
+    "Board at" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "승차역"
+          }
+        }
+      }
+    },
+    "Catch in" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열차 도착까지"
+          }
+        }
+      }
+    },
+    "Choose station" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "역 선택"
+          }
+        }
+      }
+    },
+    "Destination" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목적지"
           }
         }
       }
@@ -61,42 +151,12 @@
         }
       }
     },
-    "Direction (next station or terminus)" : {
+    "Done" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "방면 (다음 역 또는 종착역)"
-          }
-        }
-      }
-    },
-    "EverLine" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "에버라인"
-          }
-        }
-      }
-    },
-    "Exit station" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하차역"
-          }
-        }
-      }
-    },
-    "Fast" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "빠르게"
+            "value" : "완료"
           }
         }
       }
@@ -111,12 +171,22 @@
         }
       }
     },
-    "Gimpo Goldline" : {
+    "Get off at" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "김포골드라인"
+            "value" : "하차역"
+          }
+        }
+      }
+    },
+    "Get off in" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하차까지"
           }
         }
       }
@@ -151,12 +221,42 @@
         }
       }
     },
-    "Line" : {
+    "I'm leaving" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "노선"
+            "value" : "출발했어요"
+          }
+        }
+      }
+    },
+    "I'm on the train" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열차 탔어요"
+          }
+        }
+      }
+    },
+    "I've arrived" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도착했어요"
+          }
+        }
+      }
+    },
+    "Leave by %@, plus waiting" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "늦어도 %@ 출발 (대기 시간 제외)"
           }
         }
       }
@@ -251,22 +351,12 @@
         }
       }
     },
-    "Normal" : {
+    "No live train yet" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보통"
-          }
-        }
-      }
-    },
-    "Not set up" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "설정 안 됨"
+            "value" : "아직 실시간 열차 없음"
           }
         }
       }
@@ -281,12 +371,22 @@
         }
       }
     },
-    "Ride %lld" : {
+    "Request a live subway key at data.seoul.go.kr. It stays on this device." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "구간 %lld"
+            "value" : "data.seoul.go.kr에서 실시간 지하철 인증키를 신청하세요. 이 기기에만 저장돼요."
+          }
+        }
+      }
+    },
+    "Ride" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열차"
           }
         }
       }
@@ -311,22 +411,22 @@
         }
       }
     },
-    "SMTP" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SMTP"
-          }
-        }
-      }
-    },
     "Seohae Line" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "서해선"
+          }
+        }
+      }
+    },
+    "Set arrival time" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도착 시간 정하기"
           }
         }
       }
@@ -347,6 +447,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "신분당선"
+          }
+        }
+      }
+    },
+    "Start" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출발"
+          }
+        }
+      }
+    },
+    "Starts at 2 minutes a station. Change it to what you measure." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "역마다 2분으로 시작해요. 직접 잰 시간으로 바꾸세요."
+          }
+        }
+      }
+    },
+    "Station name in Korean" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "역 이름"
+          }
+        }
+      }
+    },
+    "Subway API key" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지하철 API 키"
           }
         }
       }
@@ -391,46 +531,6 @@
         }
       }
     },
-    "Transfer at %@" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 환승"
-          }
-        }
-      }
-    },
-    "Trip" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "경로"
-          }
-        }
-      }
-    },
-    "Trip setup" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "경로 설정"
-          }
-        }
-      }
-    },
-    "U Line" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "의정부경전철"
-          }
-        }
-      }
-    },
     "Ui–Sinseol Line" : {
       "localizations" : {
         "ko" : {
@@ -441,32 +541,32 @@
         }
       }
     },
-    "Walk from the last station" : {
+    "Undo" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막 역에서 걷기"
+            "value" : "되돌리기"
           }
         }
       }
     },
-    "Walk to the first station" : {
+    "Walk" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "첫 역까지 걷기"
+            "value" : "걷기"
           }
         }
       }
     },
-    "Walking pace" : {
+    "Walk fast" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "걷는 속도"
+            "value" : "빨리 걷기"
           }
         }
       }

@@ -4,7 +4,7 @@ import Observation
 /// The saved commute. Kept on the device only.
 @Observable
 final class CommuteStore {
-    private static let key = "commute"
+    private static let key = "journey"
 
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -12,7 +12,7 @@ final class CommuteStore {
         didSet { save() }
     }
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults) {
         self.defaults = defaults
         // Data that cannot be read stays in place until the next edit.
         commute = defaults.data(forKey: Self.key)
