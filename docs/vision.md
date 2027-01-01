@@ -48,6 +48,7 @@ Daily use: open the app mid-commute and see which train to catch and how fast to
 
 - **Two stations in, the best way out.** You choose only the start and the destination. The app finds the transfers and looks again every 30 seconds, also while you travel. A button reverses the trip.
 - **One screen.** The next step in big type on top, the route drawn as a metro line below.
+- **The line edits the trip before you leave, and your place after.** Before, its first and last station change the trip. After, its rides ask where you are.
 - **Where you are** comes from one button: leaving, on the train, arrived. If you forget it, your location catches up while the app is open, or you tap a ride and choose where you are.
 - **One running rule:** the plan is always a normal walk. A faster pace is listed when it catches an earlier train.
 - **Your pace** is three speeds in km/h, used for every transfer.

@@ -18,15 +18,14 @@ struct ContentView: View {
         ScrollView {
             VStack(spacing: 24) {
                 HStack {
-                    if store.commute.left != nil {
+                    if store.commute.left == nil {
+                        Button("Reverse", systemImage: "arrow.up.arrow.down") { store.commute.reverse() }
+                    } else {
                         Button("Undo", systemImage: "arrow.uturn.backward", action: undo)
                     }
                     Spacer()
                     Button("Settings", systemImage: "gearshape") { editing = .settings }
                         .labelStyle(.iconOnly)
-                }
-                if store.commute.left == nil {
-                    TripHeader(commute: $store.commute) { editing = $0 }
                 }
                 if apiKey.isEmpty {
                     Button("Add your API key to see live trains") { editing = .settings }
@@ -43,6 +42,8 @@ struct ContentView: View {
                                         now: context.date, move: move) { editing = $0 }
                         }
                     }
+                } else {
+                    EmptyLine(commute: store.commute) { editing = $0 }
                 }
             }
             .padding(20)

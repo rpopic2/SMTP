@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The route drawn as a metro line. The parts at both ends open their settings, and the rides
+/// The route drawn as a metro line. Before you leave, it edits the trip. After that, its rides
 /// let you say where you are.
 struct JourneyLine: View {
     let commute: Commute
@@ -76,7 +76,8 @@ struct JourneyLine: View {
         let start = Subway.shared.station(ride.stations[0])
         let color = start.line.color
         return VStack(spacing: 0) {
-            stopRow(start, above: .walk, below: .ride(color), time: boarding)
+            stopRow(start, above: .walk, below: .ride(color), time: boarding,
+                    opens: commute.left == nil && index == 0 ? .from : nil)
             RailRow(above: .ride(color), below: .ride(color), node: nil) {
                 Text(start.line.name)
                 Text("\(ride.seconds.last! / 60) min")
@@ -84,18 +85,32 @@ struct JourneyLine: View {
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
-            stopRow(Subway.shared.station(ride.stations.last!), above: .ride(color), below: .walk, time: exit)
+            stopRow(Subway.shared.station(ride.stations.last!), above: .ride(color), below: .walk, time: exit,
+                    opens: commute.left == nil && index == route.legs.count - 1 ? .to : nil)
         }
-        .overlay { StationMenu(ride: ride, index: index, move: move).equatable() }
+        .overlay {
+            if commute.left != nil {
+                StationMenu(ride: ride, index: index, move: move).equatable()
+            }
+        }
     }
 
-    private func stopRow(_ station: Station, above: Rail, below: Rail, time: Moment?) -> some View {
-        RailRow(above: above, below: below, node: station.line.color) {
+    @ViewBuilder
+    private func stopRow(_ station: Station, above: Rail, below: Rail, time: Moment?, opens editing: Editing?) -> some View {
+        let row = RailRow(above: above, below: below, node: station.line.color) {
             Text(verbatim: station.shortName).font(.title3.weight(.semibold))
+            if editing != nil {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            }
             Spacer()
             if let time {
                 Text(verbatim: time.clock).monospacedDigit()
             }
+        }
+        if let editing {
+            part(opens: editing) { row }
+        } else {
+            row
         }
     }
 
@@ -114,6 +129,37 @@ struct JourneyLine: View {
     private func part(opens editing: Editing, @ViewBuilder content: () -> some View) -> some View {
         Button { edit(editing) } label: {
             content().contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The line before both stations are chosen.
+struct EmptyLine: View {
+    let commute: Commute
+    let edit: (Editing) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            row(commute.from, placeholder: "Starting station", above: nil, below: .walk, opens: .from)
+            row(commute.to, placeholder: "Destination station", above: .walk, below: nil, opens: .to)
+        }
+    }
+
+    private func row(_ end: End, placeholder: LocalizedStringKey, above: Rail?, below: Rail?,
+                     opens editing: Editing) -> some View {
+        Button { edit(editing) } label: {
+            RailRow(above: above, below: below, node: .primary) {
+                if let place = Subway.shared.place(end.place) {
+                    Text(verbatim: place.name).fontWeight(.semibold)
+                } else {
+                    Text(placeholder).foregroundStyle(.secondary)
+                }
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                Spacer()
+            }
+            .font(.title3)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
