@@ -12,7 +12,20 @@ enum SubwayAPI {
             .joined(separator: "/")
         var request = URLRequest(url: URL(string: "http://swopenapi.seoul.go.kr/api/subway/" + path)!)
         request.cachePolicy = .reloadIgnoringLocalCacheData
+        let sent = sentToday + 1
+        UserDefaults.standard.set(today, forKey: "requestDay")
+        UserDefaults.standard.set(sent, forKey: "requestCount")
         let (data, _) = try await URLSession.shared.data(for: request)
         return try Arrival.decode(data)
+    }
+
+    /// Requests this device sent today. Seoul allows 1,000 a day for each key.
+    static var sentToday: Int {
+        UserDefaults.standard.integer(forKey: "requestDay") == today ? UserDefaults.standard.integer(forKey: "requestCount") : 0
+    }
+
+    /// The day in Seoul, counted from 1970.
+    private static var today: Int {
+        Int(Date.now.timeIntervalSince1970 + 9 * 60 * 60) / (24 * 60 * 60)
     }
 }

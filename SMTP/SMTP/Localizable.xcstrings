@@ -341,6 +341,16 @@
         }
       }
     },
+    "Requests today" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 보낸 요청"
+          }
+        }
+      }
+    },
     "Reverse" : {
       "localizations" : {
         "ko" : {

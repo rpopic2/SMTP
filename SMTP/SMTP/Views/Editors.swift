@@ -137,6 +137,9 @@ private struct SettingsEditor: View {
             }
             Section {
                 SecureField("Subway API key", text: $apiKey)
+                LabeledContent("Requests today") {
+                    Text(verbatim: "\(SubwayAPI.sentToday) / 1,000").monospacedDigit()
+                }
             } footer: {
                 Text("Request a live subway key at data.seoul.go.kr. It stays on this device.")
             }
