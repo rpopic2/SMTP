@@ -48,6 +48,10 @@ struct ContentView: View {
             }
             .padding(20)
         }
+        .refreshable {
+            // In its own task, because redrawing the screen can cancel the one from the pull.
+            await Task { await update() }.value
+        }
         .sheet(item: $editing) { editing in
             EditorSheet(editing: editing, commute: $store.commute)
         }
@@ -128,27 +132,34 @@ struct ContentView: View {
             store.commute.boarded = []
             store.commute.left = nil
         }
-        choose(from: findRoutes())
-        while !Task.isCancelled, !apiKey.isEmpty, route != nil {
-            let routes = findRoutes()
-            do {
-                // One question answers for all lines at a station.
-                var arrivals: [Arrival] = []
-                for name in Set(routes.flatMap(\.boardings).map { Subway.shared.station($0).name }) {
-                    arrivals += try await SubwayAPI.arrivals(at: name, key: apiKey)
-                }
-                trains = [:]
-                for leg in routes.flatMap(\.legs) {
-                    trains[leg.ride] = Arrival.trains(for: leg.ride, among: arrivals, subway: .shared)
-                }
-                problem = nil
-            } catch {
-                if Task.isCancelled { return }
-                problem = error.localizedDescription
-            }
-            choose(from: routes)
+        while !Task.isCancelled {
+            await update()
             try? await Task.sleep(for: .seconds(30))
         }
+    }
+
+    /// Finds the best way with the trains known now, then asks for the live ones and looks again.
+    private func update() async {
+        let routes = findRoutes()
+        choose(from: routes)
+        guard !apiKey.isEmpty else { return }
+        do {
+            // One question answers for all lines at a station.
+            var arrivals: [Arrival] = []
+            for name in Set(routes.flatMap(\.boardings).map { Subway.shared.station($0).name }) {
+                arrivals += try await SubwayAPI.arrivals(at: name, key: apiKey)
+            }
+            trains = [:]
+            for leg in routes.flatMap(\.legs) {
+                trains[leg.ride] = Arrival.trains(for: leg.ride, among: arrivals, subway: .shared)
+            }
+            problem = nil
+        } catch {
+            if Task.isCancelled { return }
+            problem = error.localizedDescription
+        }
+        // Again, because you may have tapped something meanwhile.
+        choose(from: findRoutes())
     }
 
     private func findRoutes() -> [Route] {
